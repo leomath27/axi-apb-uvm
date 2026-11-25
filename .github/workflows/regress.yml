@@ -1,0 +1,64 @@
+name: regression
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: "Seeds per test"
+        default: "10"
+
+env:
+  VERILATOR_REV: c8cac5622babc5ae7e7282a8957e0c608203bc40   # revision the project was verified with
+
+jobs:
+  regress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git autoconf flex bison help2man g++ make libfl-dev zlib1g-dev z3 ccache
+
+      - name: Cache Verilator
+        id: cache-verilator
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/verilator
+          key: verilator-${{ env.VERILATOR_REV }}-${{ runner.os }}
+
+      - name: Build Verilator
+        if: steps.cache-verilator.outputs.cache-hit != 'true'
+        run: ./scripts/install_verilator.sh
+
+      - name: Fetch UVM for Verilator
+        run: ./scripts/get_uvm_verilator.sh
+
+      - name: Regression (golden RTL)
+        run: |
+          export PATH=$HOME/.local/verilator/bin:$PATH
+          python3 scripts/run.py -j 4 regress --seeds ${{ github.event.inputs.seeds || '10' }}
+
+      - name: Mutation campaign
+        run: |
+          export PATH=$HOME/.local/verilator/bin:$PATH
+          python3 scripts/run.py -j 4 mutate
+
+      - name: Publish summary
+        if: always()
+        run: |
+          cat reports/regression.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat reports/mutation.md   >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            reports/
+            build/verilator/golden/merged_coverage.dat
