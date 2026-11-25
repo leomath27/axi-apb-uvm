@@ -1,0 +1,9 @@
+# Coverage points that cannot be reached with the configured parameters.
+# Format: category | regex (columns separated by " | " with spaces) matched against the point name | reason
+# Every exclusion must have a reason. Re-check this list if NUM_SLAVES,
+# BASE_ADDR or SLAVE_SPAN_LOG2 change.
+DUT code: line       | ^line 297 case$                         | default branch of a fully enumerated state machine (defensive only)
+DUT code: branch     | ^line 297 case$                         | default branch of a fully enumerated state machine (defensive only)
+DUT code: expression | ^line 112 \(\(a >= BASE_ADDR.*==0\) => 0$ | BASE_ADDR is 0, so a >= BASE_ADDR is always true
+DUT code: toggle     | ^line 58 m_paddr\[[01]\]:                | PADDR[1:0] are tied to 0 by design (word-aligned APB)
+DUT code: toggle     | ^line 58 m_paddr\[(1[4-9]|2[0-9]|3[01])\]: | PADDR[31:14] stay 0: only mapped addresses (below 0x4000) reach APB

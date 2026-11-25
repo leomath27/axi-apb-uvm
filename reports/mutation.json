@@ -1,0 +1,217 @@
+[
+  {
+    "mutant": "M1",
+    "desc": "Off-by-one at the top of the address map (<= instead of <)",
+    "caught": true,
+    "tests_failed": [
+      "addr_decode_test",
+      "reset_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "SVA A10",
+    "all_first_checks": [
+      "SVA A10"
+    ],
+    "first_test": "addr_decode_test",
+    "detect_cycle": 148,
+    "first_msg": "PADDR 0x00004000 with PSEL 0001 (expected 0000, in map 0)"
+  },
+  {
+    "mutant": "M2",
+    "desc": "AWREADY ignores the holding register (second AW accepted and lost)",
+    "caught": true,
+    "tests_failed": [
+      "smoke_test",
+      "b2b_test",
+      "backpressure_test",
+      "addr_decode_test",
+      "misaligned_test",
+      "wstrb_test",
+      "slverr_test",
+      "reset_test",
+      "concurrent_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "SVA A6",
+    "all_first_checks": [
+      "SVA A6"
+    ],
+    "first_test": "b2b_test",
+    "detect_cycle": 10,
+    "first_msg": "2 writes accepted at once, bridge holds one"
+  },
+  {
+    "mutant": "M3",
+    "desc": "Writes to unmapped addresses answer OKAY instead of DECERR",
+    "caught": true,
+    "tests_failed": [
+      "addr_decode_test",
+      "reset_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "Scoreboard",
+    "all_first_checks": [
+      "Scoreboard"
+    ],
+    "first_test": "addr_decode_test",
+    "detect_cycle": 148,
+    "first_msg": "expected DECERR, got OKAY | WRITE addr=0x00004000 data=0xd0d0000c strb=1111 prot=4 resp=OKAY"
+  },
+  {
+    "mutant": "M4",
+    "desc": "WSTRB ignored, every APB write is a full word",
+    "caught": true,
+    "tests_failed": [
+      "misaligned_test",
+      "wstrb_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "Scoreboard",
+    "all_first_checks": [
+      "Scoreboard"
+    ],
+    "first_test": "misaligned_test",
+    "detect_cycle": 17,
+    "first_msg": "PSTRB 1111, expected 0110 | WRITE addr=0x00003ffc data=0x7595bbbd strb=0110 prot=0 resp=OKAY"
+  },
+  {
+    "mutant": "M5",
+    "desc": "Read data always taken from slave 0",
+    "caught": true,
+    "tests_failed": [
+      "smoke_test",
+      "b2b_test",
+      "backpressure_test",
+      "addr_decode_test",
+      "misaligned_test",
+      "wstrb_test",
+      "slverr_test",
+      "reset_test",
+      "concurrent_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "Scoreboard",
+    "all_first_checks": [
+      "Scoreboard"
+    ],
+    "first_test": "misaligned_test",
+    "detect_cycle": 23,
+    "first_msg": "RDATA 0xc42a64d6, slave returned PRDATA 0x9a95bbfc | READ  addr=0x00003ffc data=0xc42a64d6 prot=0 resp=OKAY"
+  },
+  {
+    "mutant": "M6",
+    "desc": "SETUP phase skipped, PENABLE rises with PSEL",
+    "caught": true,
+    "tests_failed": [
+      "smoke_test",
+      "b2b_test",
+      "backpressure_test",
+      "addr_decode_test",
+      "misaligned_test",
+      "wstrb_test",
+      "slverr_test",
+      "reset_test",
+      "concurrent_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "SVA A7",
+    "all_first_checks": [
+      "SVA A7"
+    ],
+    "first_test": "b2b_test",
+    "detect_cycle": 10,
+    "first_msg": "PENABLE rose without a SETUP cycle first"
+  },
+  {
+    "mutant": "M7",
+    "desc": "Reset does not clear a pending write",
+    "caught": true,
+    "tests_failed": [
+      "reset_test"
+    ],
+    "tests_run": 10,
+    "first_check": "SVA A6",
+    "all_first_checks": [
+      "SVA A6"
+    ],
+    "first_test": "reset_test",
+    "detect_cycle": 45,
+    "first_msg": "BVALID with no outstanding write"
+  },
+  {
+    "mutant": "M8",
+    "desc": "RVALID dropped after one cycle without RREADY",
+    "caught": true,
+    "tests_failed": [
+      "smoke_test",
+      "backpressure_test",
+      "addr_decode_test",
+      "misaligned_test",
+      "wstrb_test",
+      "slverr_test",
+      "reset_test",
+      "concurrent_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "SVA A5",
+    "all_first_checks": [
+      "SVA A5"
+    ],
+    "first_test": "slverr_test",
+    "detect_cycle": 21,
+    "first_msg": "RVALID dropped or R payload changed before RREADY"
+  },
+  {
+    "mutant": "M9",
+    "desc": "PSLVERR not propagated to the AXI response",
+    "caught": true,
+    "tests_failed": [
+      "backpressure_test",
+      "addr_decode_test",
+      "misaligned_test",
+      "slverr_test",
+      "reset_test",
+      "concurrent_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "Scoreboard",
+    "all_first_checks": [
+      "Scoreboard"
+    ],
+    "first_test": "slverr_test",
+    "detect_cycle": 21,
+    "first_msg": "response OKAY, expected SLVERR (PSLVERR=1) | READ  addr=0x00000000 data=0xa5a50000 prot=0 resp=OKAY"
+  },
+  {
+    "mutant": "M10",
+    "desc": "PREADY ignored, transfer ends after one ACCESS cycle",
+    "caught": true,
+    "tests_failed": [
+      "smoke_test",
+      "backpressure_test",
+      "addr_decode_test",
+      "misaligned_test",
+      "wstrb_test",
+      "slverr_test",
+      "reset_test",
+      "concurrent_test",
+      "stress_test"
+    ],
+    "tests_run": 10,
+    "first_check": "SVA A8",
+    "all_first_checks": [
+      "SVA A8"
+    ],
+    "first_test": "smoke_test",
+    "detect_cycle": 13,
+    "first_msg": "APB request changed during wait states"
+  }
+]
