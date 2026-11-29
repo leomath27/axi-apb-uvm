@@ -62,3 +62,9 @@ jobs:
           path: |
             reports/
             build/verilator/golden/merged_coverage.dat
+
+      - name: Results gate (fail on any failed sim, escaped mutant or coverage drop)
+        run: |
+          python3 -m pip install pytest
+          python3 -m pytest -q tests_py
+          python3 scripts/check_results.py
