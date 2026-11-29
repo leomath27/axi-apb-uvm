@@ -14,6 +14,8 @@ All results below are from Verilator 5.055 (open source) running UVM IEEE 1800.2
 | DUT code coverage | line, branch, expression and toggle all 100% after 43 justified exclusions ([list](scripts/cov_exclusions.txt)) |
 | Mutation score | 10 of 10 injected bugs caught (100%) |
 
+`scripts/check_results.py` is the CI gate: it fails unless every simulation passed, every mutant was caught and every coverage metric is at 100%. Its own tests are in `tests_py/`.
+
 Full reports: [regression](reports/regression.md), [coverage](reports/coverage.md), [mutation](reports/mutation.md).
 
 ### Bug injection
